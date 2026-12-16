@@ -249,14 +249,18 @@ dialog.gross figcaption { margin-top: 16px; color: var(--leise); }
 dialog.gross button {
   font-family: var(--sans); color: var(--leise); background: none; border: 0; cursor: pointer;
 }
-dialog.gross button:hover { color: var(--tinte); }
+/* Nur mit Maus: auf dem Handy bliebe der Pfeil nach dem Antippen sonst dunkel */
+@media (hover: hover) {
+  dialog.gross button:hover { color: var(--tinte); }
+  dialog.gross .gross-pfeil:hover { opacity: 1; }
+}
 dialog.gross button:focus-visible { outline: 2px solid var(--tinte); outline-offset: 4px; }
 dialog.gross button:active { transform: translateY(1px); }
 .gross-zu { position: absolute; z-index: 2; top: 20px; right: var(--rand); font-size: 0.875rem; padding: 8px 0; }
 /* Pfeilflächen nur im mittleren Bereich, damit oben rechts nur „Schließen“ reagiert */
 /* Pfeile: feine, angedeutete Linien statt grober Zeichen (Milan 19.11.) */
 .gross-pfeil { height: 60vh; width: 72px; align-self: center; display: flex; align-items: center; justify-content: center; opacity: 0.55; transition: opacity 0.25s ease; }
-.gross-pfeil:hover, .gross-pfeil:focus-visible { opacity: 1; }
+.gross-pfeil:focus-visible { opacity: 1; }
 .gross-pfeil svg { display: block; }
 .gross-zurueck { grid-column: 1; grid-row: 1; }
 dialog.gross figure { grid-column: 2; grid-row: 1; }

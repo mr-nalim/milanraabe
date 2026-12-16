@@ -23,15 +23,38 @@
     if (a.dataset.kennung) history.replaceState(null, "", "#" + a.dataset.kennung);
   }
 
-  links.forEach((a, i) => a.addEventListener("click", (ev) => {
+  // Vollbild nur auf Handys (Adressleiste weg = deutlich größeres Bild). Wo der Browser das nicht
+  // kann oder ablehnt (z. B. iPhone), öffnet sich die Großansicht einfach wie gewohnt.
+  const seite = document.documentElement;
+  const istHandy = () => matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) <= 500;
+  async function vollbildAn() {
+    if (!istHandy() || !seite.requestFullscreen || document.fullscreenElement) return;
+    try { await seite.requestFullscreen({ navigationUI: "hide" }); } catch { /* dann ohne Vollbild */ }
+  }
+  const vollbildAus = () => { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); };
+
+  function oeffnen() {
+    if (dialog.open) return;
+    seite.classList.add("gross-offen"); // Seite dahinter bleibt stehen
+    dialog.showModal();
+  }
+
+  links.forEach((a, i) => a.addEventListener("click", async (ev) => {
     ev.preventDefault();
     zeige(i);
-    document.documentElement.classList.add("gross-offen"); // Seite dahinter bleibt stehen
-    dialog.showModal();
+    // Erst Vollbild, dann Dialog: sonst läge die Seite über der Großansicht
+    if (istHandy()) await vollbildAn();
+    oeffnen();
   }));
 
+  // Zurück-Taste beendet das Vollbild – dann auch die Großansicht schließen
+  document.addEventListener("fullscreenchange", () => {
+    if (!document.fullscreenElement && dialog.open) dialog.close();
+  });
+
   dialog.addEventListener("close", () => {
-    document.documentElement.classList.remove("gross-offen");
+    vollbildAus();
+    seite.classList.remove("gross-offen");
     history.replaceState(null, "", location.pathname + location.search); // Bild-Kennung wieder aus der Adresse
     links[aktuell].focus({ preventScroll: true }); // Fokus zurück, ohne zu springen
   });
@@ -46,7 +69,7 @@
   });
   // Kommt man über einen Bild-Link (#nr-12, #x-…), öffnet sich dieses Bild direkt
   const start = links.findIndex(a => a.dataset.kennung && "#" + a.dataset.kennung === location.hash);
-  if (start >= 0) { zeige(start); document.documentElement.classList.add("gross-offen"); dialog.showModal(); }
+  if (start >= 0) { zeige(start); oeffnen(); }
   // Wischen auf dem Handy
   let startX = null;
   dialog.addEventListener("touchstart", (ev) => { startX = ev.touches[0].clientX; }, { passive: true });
