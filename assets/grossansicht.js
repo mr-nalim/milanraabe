@@ -47,20 +47,34 @@
     oeffnen();
   }));
 
+  // Über einen Bild-Link (oder Neuladen mit #nr-…) öffnet sich die Großansicht ohne Antippen, dann
+  // verweigert der Browser das Vollbild. Deshalb holt es die nächste Berührung nach.
+  let stapelt = false;
+  async function vollbildNachholen() {
+    if (!istHandy() || document.fullscreenElement) return;
+    await vollbildAn();
+    if (!document.fullscreenElement || !dialog.open) return;
+    stapelt = true;      // kurz schließen und neu öffnen, damit der Dialog über der Vollbild-Seite liegt
+    dialog.close();
+    dialog.showModal();
+  }
+
   // Zurück-Taste beendet das Vollbild – dann auch die Großansicht schließen
   document.addEventListener("fullscreenchange", () => {
     if (!document.fullscreenElement && dialog.open) dialog.close();
   });
 
   dialog.addEventListener("close", () => {
+    if (stapelt) { stapelt = false; return; } // nur neu gestapelt, nicht wirklich geschlossen
     vollbildAus();
     seite.classList.remove("gross-offen");
     history.replaceState(null, "", location.pathname + location.search); // Bild-Kennung wieder aus der Adresse
     links[aktuell].focus({ preventScroll: true }); // Fokus zurück, ohne zu springen
   });
   dialog.querySelector(".gross-zu").addEventListener("click", () => dialog.close());
-  dialog.querySelector(".gross-zurueck").addEventListener("click", () => zeige(aktuell - 1));
-  dialog.querySelector(".gross-weiter").addEventListener("click", () => zeige(aktuell + 1));
+  dialog.querySelector(".gross-zurueck").addEventListener("click", () => { zeige(aktuell - 1); vollbildNachholen(); });
+  dialog.querySelector(".gross-weiter").addEventListener("click", () => { zeige(aktuell + 1); vollbildNachholen(); });
+  bild.addEventListener("click", vollbildNachholen);
   // Klick auf die freie Fläche neben dem Bild schließt
   dialog.addEventListener("click", (ev) => { if (ev.target === dialog || ev.target.tagName === "FIGURE") dialog.close(); });
   dialog.addEventListener("keydown", (ev) => {
@@ -76,7 +90,7 @@
   dialog.addEventListener("touchend", (ev) => {
     if (startX === null) return;
     const dx = ev.changedTouches[0].clientX - startX;
-    if (Math.abs(dx) > 50) zeige(aktuell + (dx < 0 ? 1 : -1));
+    if (Math.abs(dx) > 50) { zeige(aktuell + (dx < 0 ? 1 : -1)); vollbildNachholen(); }
     startX = null;
   });
 })();
