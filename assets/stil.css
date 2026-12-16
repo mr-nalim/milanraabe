@@ -295,3 +295,34 @@ dialog.gross figure { grid-column: 2; grid-row: 1; }
    direkt nebeneinander („Nr. 22  2022“) */
 figcaption .bu-nr + .bu-meta::before,
 figcaption .bu-titel + .bu-meta::before { content: "·"; margin-right: 14px; color: var(--leise); }
+
+/* --- Handy im Querformat (Rückmeldung 16.12.2026) --------------------------
+   Breit, aber nur gut 330–430 px hoch: Hier zählt die Höhe, nicht die Breite.
+   Jedes Bild ist ganz zu sehen, so groß wie der Bildschirm es hergibt.
+   Steht bewusst am Ende, damit es die Regeln für schmale Fenster überschreibt. */
+@media (orientation: landscape) and (max-height: 500px) {
+  :root { --bild-hoehe: calc(100svh - 52px); } /* Rest = Bildunterschrift + etwas Luft */
+  html { scroll-padding-top: 0; }
+  .kopf { position: static; } /* scrollt weg, damit die ganze Höhe dem Bild gehört */
+
+  .start { display: block; min-height: 0; padding: 24px var(--rand) 0; }
+  .start-text { padding-bottom: 32px; }
+  .start h1 { max-width: none; margin-bottom: 24px; }
+  .start-bild { display: flex; flex-direction: column; align-items: center; }
+  .werk { min-height: 100svh; padding: 0; align-items: center; }
+  .werk + .werk { margin-top: 24px; }
+  .start-bild img, .start-bild figcaption,
+  .werk img, .werk figcaption { width: min(100%, calc(var(--bild-hoehe) * var(--ar))); }
+  .start-bild figcaption, .werk figcaption { margin-top: 8px; }
+  .start-bild { margin-bottom: 24px; }
+
+  /* Großansicht: Bild über die volle Höhe, Bedienung in den freien Rändern daneben */
+  dialog.gross[open] { grid-template-columns: 1fr; }
+  dialog.gross figure { grid-column: 1; }
+  dialog.gross img { max-width: calc(100vw - 112px); max-height: 100dvh; }
+  dialog.gross figcaption { display: none; }
+  .gross-pfeil { position: absolute; top: 50%; bottom: auto; width: 56px; height: 120px; margin-top: -60px; }
+  .gross-zurueck { left: 0; } .gross-weiter { right: 0; }
+  .gross-zu { top: 4px; right: 4px; width: 48px; height: 48px; padding: 0; font-size: 0; }
+  .gross-zu::before { content: "×"; font-size: 1.75rem; font-weight: 300; line-height: 48px; }
+}
